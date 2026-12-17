@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Sky Splat",
+  "short_name": "Sky Splat",
+  "description": "Fly a pigeon over the city, suburbs, park, forest and cave, and splat everything in sight. Collect crumbs, pick upgrade cards, complete challenges and unlock new looks.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#12161D",
+  "theme_color": "#12161D",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

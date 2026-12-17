@@ -1,7 +1,7 @@
 // Sky Splat service worker: a játék az első indítás után internet nélkül is fut.
 // Ha a képeket vagy a manifestet cseréled, írd át a verziót (v1 -> v2), hogy a telefonok újra letöltsék.
 const CACHE = 'skysplat-v1';
-const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './maskable-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 
 self.addEventListener('install', e => {

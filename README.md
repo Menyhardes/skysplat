@@ -7,48 +7,57 @@ Ebben a mappában a Sky Splat telepíthető webalkalmazásként (PWA) van. A Git
 | `index.html` | Maga a játék. Frissítéskor csak ezt kell lecserélni. |
 | `manifest.json` | Az app neve, ikonjai, teljes képernyő, álló tájolás. |
 | `sw.js` | Ettől települhető a játék, és az első indítás után internet nélkül is fut. |
-| `icons/` | Ikonok (192, 512, „maskable” a kerekített ikonokhoz). |
+| `icon-*.png`, `maskable-512.png` stb. | Ikonok (192, 512, „maskable” a kerekített ikonokhoz). |
 | `privacy.html` | Adatvédelmi tájékoztató angolul és magyarul. A Play Console kéri a linkjét. |
-| `.nojekyll` | Kell, hogy a GitHub kiszolgálja a `.well-known` mappát. Ne töröld. |
-| `.well-known/` | Ide kerül majd a PWABuilder által adott `assetlinks.json`. |
 
-## 1. GitHub-tároló
+## 1. GitHub-tároló (külön tároló, a bérkalkulátor mellé)
 
-1. A GitHubon hozz létre egy **nyilvános** tárolót, és a neve legyen pontosan: **`felhasznalonev.github.io`** (a saját GitHub-felhasználóneveddel).
-   - Ez azért fontos, mert az `assetlinks.json` fájlnak a webcím gyökerében kell lennie. Ha más nevet adsz a tárolónak, az appban látszani fog a böngésző címsora.
-2. Töltsd fel a mappa **tartalmát** a tároló gyökerébe (*Add file → Upload files*).
-   - A `.nojekyll` és a `.well-known` rejtett nevűek, egyes gépeken a behúzás kihagyja őket. Ha nem kerültek fel, hozd létre kézzel: *Add file → Create new file*, név: `.nojekyll`, üres tartalommal.
+A `menyhardes.github.io` tárolóban már a bérkalkulátor fut, ezért a játék **külön tárolóba** kerül. Így a két app fájljai nem írják felül egymást.
+
+1. A GitHubon hozz létre egy új, **nyilvános** tárolót **`skysplat`** néven.
+2. Töltsd fel a mappa **összes fájlját** (*Add file → Upload files*). Minden fájl egy szinten van, nincs almappa, így telefonról is egyszerre kijelölhetők.
 3. **Settings → Pages**: *Deploy from a branch*, ág: `main`, mappa: `/ (root)` → *Save*.
-4. Pár perc múlva a játék itt fut: **`https://felhasznalonev.github.io/`**. Próbáld ki telefonon is.
+4. Pár perc múlva a játék itt fut: **`https://menyhardes.github.io/skysplat/`**. A bérkalkulátor a régi címén marad.
 
 ## 2. PWABuilder
 
-1. Nyisd meg a [pwabuilder.com](https://www.pwabuilder.com) oldalt, írd be a fenti címet, és nyomd meg a *Start* gombot.
+1. A [pwabuilder.com](https://www.pwabuilder.com) oldalon add meg a `https://menyhardes.github.io/skysplat/` címet → *Start*.
 2. *Package for stores* → **Android** → *Generate Package*. Az *All settings* résznél:
-   - **Package ID**: pl. `io.github.felhasznalonev.skysplat`. Ezt az első Play-feltöltés után már nem lehet megváltoztatni.
+   - **Package ID**: `io.github.menyhardes.skysplat`. Ez legyen más, mint a bérkalkulátoré, és az első Play-feltöltés után már nem változtatható.
    - **App name**: `Sky Splat`
    - **Display mode**: `Fullscreen`
-   - **Signing key**: *Create new* (első alkalommal).
-3. Letöltesz egy ZIP-et. Benne lesz:
-   - a `.aab` fájl, ezt töltöd fel a Google Playre;
-   - a `signing.keystore` és a `signing-key-info.txt`: **mentsd el őket biztonságos helyre**, minden későbbi csomaghoz ugyanez a kulcs kell;
-   - az `assetlinks.json`.
+   - **Signing key**: *Create new*.
+3. A letöltött ZIP-ben lesz az `.aab` (ezt töltöd fel a Playre), a `signing.keystore` és a `signing-key-info.txt` (**mentsd el őket**, minden későbbi csomaghoz ugyanez a kulcs kell), és egy `assetlinks.json`.
 
-## 3. assetlinks.json (hogy ne látszódjon a böngésző címsora)
+## 3. assetlinks.json – a meglévő fájlt kell bővíteni
 
-1. Töltsd fel az `assetlinks.json`-t a tároló **`.well-known`** mappájába (*Add file → Create new file*, név: `.well-known/assetlinks.json`, és másold bele a tartalmát).
-2. Ellenőrzés: a `https://felhasznalonev.github.io/.well-known/assetlinks.json` cím megnyílik a böngészőben.
-3. **Fontos:** a Google Play a saját kulcsával is aláírja az appot (*Play App Signing*). A Play Console-ban: *Tesztelés és kiadás → App integrity → App signing*. Ott az „SHA-256 certificate fingerprint” értéket is be kell írni az `assetlinks.json`-ba, a meglévő ujjlenyomat mellé, vesszővel elválasztva:
-   ```json
-   "sha256_cert_fingerprints": ["PWABuilder-től kapott", "Play Console-ból másolt"]
-   ```
-   Ha ez kimarad, a Playből letöltött appban megjelenik a címsor.
+A domainhez (`menyhardes.github.io`) csak **egy** `assetlinks.json` tartozhat. Ez a **bérkalkulátor tárolójában** van: `menyhardes.github.io/.well-known/assetlinks.json`. **Ne írd felül**, mert akkor a bérkalkulátorban megjelenik a címsor. A meglévő listába tedd bele a Sky Splat bejegyzését is, vesszővel elválasztva:
+
+```json
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "A BÉRKALKULÁTOR MEGLÉVŐ BEJEGYZÉSE, VÁLTOZATLANUL", "sha256_cert_fingerprints": ["..."] }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.menyhardes.skysplat",
+      "sha256_cert_fingerprints": ["A PWABUILDER-TŐL KAPOTT UJJLENYOMAT", "A PLAY CONSOLE-BÓL MÁSOLT UJJLENYOMAT"]
+    }
+  }
+]
+```
+
+- A második ujjlenyomat a Play Console-ban van: *App integrity → App signing → SHA-256 certificate fingerprint*. Ha kimarad, a Playből letöltött appban megjelenik a címsor.
+- A szögletes zárójelek és vesszők pontosan kellenek. Mentés után nyisd meg a `https://menyhardes.github.io/.well-known/assetlinks.json` címet: ha a böngésző hiba nélkül mutatja, jó.
 
 ## 4. Google Play
 
 1. [Play Console](https://play.google.com/console) → *Alkalmazás létrehozása* (játék, ingyenes).
 2. Kötelező részek:
-   - adatvédelmi link: `https://felhasznalonev.github.io/privacy.html`;
+   - adatvédelmi link: `https://menyhardes.github.io/skysplat/privacy.html`;
    - adatbiztonsági űrlap: nem gyűjt adatot;
    - korhatár-besorolás;
    - célközönség: 13+ javasolt;
